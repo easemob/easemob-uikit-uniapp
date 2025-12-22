@@ -11,7 +11,15 @@ import { AT_ALL } from "../const/index";
 import { ChatUIKit } from "../index";
 import { chatSDK } from "../sdk";
 import { logger } from "../log";
-
+const getSortFunction = () => {
+  return typeof sortByPinned === 'function' 
+    ? sortByPinned 
+    : (a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        return a.lastMessage?.time > b.lastMessage?.time ? -1 : 1;
+      };
+};
 /**
  * 会话管理类
  * 负责管理会话列表、当前会话、免打扰状态等功能
@@ -145,7 +153,8 @@ class ConversationStore {
     // 合并列表并排序
     const updatedConversations = [...this.conversationList];
     updatedConversations.push(...newConversations);
-    this.conversationList = [...updatedConversations.sort(sortByPinned)];
+    // 增加sortByPinned函数存在性检查，避免微信小程序体验版环境下的未定义错误
+    this.conversationList = [...updatedConversations.sort(getSortFunction())];
     logger.info(
       "[ConversationStore] Updated conversation list:",
       this.conversationList
@@ -318,7 +327,7 @@ class ConversationStore {
     } else {
       conversationList.unshift(conversation);
     }
-    this.conversationList = [...conversationList.sort(sortByPinned)];
+    this.conversationList = [...conversationList.sort(getSortFunction())];
     logger.log("[ConversationStore] Updated conversation list after moving to top");
   }
 
@@ -522,7 +531,8 @@ class ConversationStore {
     }
 
     runInAction(() => {
-      this.conversationList = [...this.conversationList.sort(sortByPinned)];
+      // 增加sortByPinned函数存在性检查，避免微信小程序体验版环境下的未定义错误
+      this.conversationList = [...this.conversationList.sort(getSortFunction())];
     });
     logger.log("[ConversationStore] Successfully synced pin status");
   }
@@ -576,7 +586,7 @@ class ConversationStore {
    * @param atType @类型
    */
   setAtType(chatType: Chat.ChatType, cvsId: string, atType: AT_TYPE) {
-    logger.info("[ConversationStore] Setting @ type:", {chatType, cvsId, atType});
+    logger.info("[ConversationStore] Setting @ type:", { chatType, cvsId, atType });
     const idx = this.conversationList.findIndex((item) => {
       return (
         item.conversationType === chatType && item.conversationId === cvsId
