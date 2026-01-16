@@ -11,7 +11,6 @@ import { AT_ALL } from "../const/index";
 import { ChatUIKit } from "../index";
 import { chatSDK } from "../sdk";
 import { logger } from "../log";
-
 const getSortFunction = () => {
   return typeof sortByPinned === 'function' 
     ? sortByPinned 
@@ -21,7 +20,6 @@ const getSortFunction = () => {
         return a.lastMessage?.time > b.lastMessage?.time ? -1 : 1;
       };
 };
-
 /**
  * 会话管理类
  * 负责管理会话列表、当前会话、免打扰状态等功能
@@ -329,7 +327,6 @@ class ConversationStore {
     } else {
       conversationList.unshift(conversation);
     }
-    // 增加sortByPinned函数存在性检查，避免微信小程序体验版环境下的未定义错误
     this.conversationList = [...conversationList.sort(getSortFunction())];
     logger.log("[ConversationStore] Updated conversation list after moving to top");
   }
@@ -589,7 +586,7 @@ class ConversationStore {
    * @param atType @类型
    */
   setAtType(chatType: Chat.ChatType, cvsId: string, atType: AT_TYPE) {
-    logger.info("[ConversationStore] Setting @ type:", {chatType, cvsId, atType});
+    logger.info("[ConversationStore] Setting @ type:", { chatType, cvsId, atType });
     const idx = this.conversationList.findIndex((item) => {
       return (
         item.conversationType === chatType && item.conversationId === cvsId
